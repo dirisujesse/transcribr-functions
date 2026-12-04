@@ -21,25 +21,30 @@
   "packageManager": "pnpm@10.34.5",
   "main": "lib/index.js",
   "dependencies": {
-    "@aws-sdk/client-ses": "^3.888.0",
+    "@aws-sdk/client-ses": "^3.1184.0",
     "@google-cloud/functions-framework": "^4.0.0",
     "@types/cors": "^2.8.19",
-    "@types/nodemailer": "^7.0.1",
-    "cors": "^2.8.5",
-    "firebase-admin": "^13.5.0",
-    "firebase-functions": "^7.0.5",
-    "handlebars": "^4.7.8",
-    "nodemailer": "^7.0.6",
-    "yup": "^1.7.0"
+    "@types/nodemailer": "^8.0.2",
+    "cors": "^2.8.6",
+    "firebase-admin": "^13.10.0",
+    "firebase-functions": "^7.4.0",
+    "handlebars": "^4.7.10",
+    "nodemailer": "^10.6.3",
+    "yup": "^1.7.1"
   },
   "devDependencies": {
-    "@eslint/js": "^9.35.0",
-    "@typescript-eslint/eslint-plugin": "^8.42.0",
-    "@typescript-eslint/parser": "^8.42.0",
-    "eslint": "^9.35.0",
+    "@eslint/js": "^9.39.5",
+    "@typescript-eslint/eslint-plugin": "^8.74.0",
+    "@typescript-eslint/parser": "^8.74.0",
+    "eslint": "^9.39.5",
     "eslint-plugin-import": "^2.32.0",
-    "firebase-functions-test": "^3.4.1",
-    "typescript": "^5.9.2"
+    "firebase-functions-test": "^3.5.0",
+    "typescript": "^5.9.3"
   },
-  "private": true
+  "private": true,
+  "pnpm": {
+    "overrides": {
+      "body-parser@<1.20.9": "^1.20.9"
+    }
+  }
 }
