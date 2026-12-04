@@ -63,8 +63,7 @@ node_modules/
 .yarn-integrity
 
 # dotenv environment variables file
-.env
 
 # Editor tasks can run code when a folder opens (a planted one did, Sep 2026)
-.vscode/
 **/public/fonts/fa-*
+config.bat
