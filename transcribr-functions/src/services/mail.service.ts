@@ -1,5 +1,6 @@
 import { log } from "firebase-functions/logger";
 import * as nodemailer from "nodemailer";
+import { composeJobEmail } from "./job-mail.service";
 import { SubscriptionRemiderBody, TemplateService } from "./template.service";
 
 export class MailService {
@@ -236,6 +237,17 @@ export class MailService {
       to,
       "You have been invited to the Transcribr back office",
       html
+    );
+  }
+
+  /** Human transcription. Returned, so that a failure reaches the caller. */
+  sendJobEmail(to: string, template: string, data: Record<string, unknown>) {
+    const email = composeJobEmail(template, data);
+    return this.sendMail(
+      to,
+      // A line break in a subject would let its author add headers.
+      email.subject.replace(/[\r\n]+/g, " ").slice(0, 200),
+      this.templateService.getJobTemplate(email)
     );
   }
 

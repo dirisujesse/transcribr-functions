@@ -11,6 +11,7 @@ import { PaginationDto } from "./models/dto/pagination.dto";
 import { ResponseDto } from "./models/dto/response.dto";
 import { MailService } from "./services/mail.service";
 import { PushService } from "./services/push.service";
+import { JobEmailError } from "./services/job-mail.service";
 import {
   isInternalCaller,
   UNAUTHORISED_BODY,
@@ -944,6 +945,53 @@ export const sendAdminInviteEmail = functions.https.onRequest(
       } catch (e) {
         return res.status(500).json({
           error: "INTERNAL SERVER ERROR",
+          message: ErrorService.extractMessage(e),
+        });
+      }
+    });
+  },
+);
+
+/**
+ * Every email about a human transcription order, named by `template`.
+ *
+ * The API keeps these in a queue and retries, so what matters here is an honest
+ * status: 200 only once the mail server has accepted it.
+ */
+export const sendJobEmail = functions.https.onRequest(
+  {
+    secrets: ["APP_EMAIL_PASSWORD", "INTERNAL_API_KEY"],
+    // As above: our own server must reach it, and isInternalCaller() decides.
+    invoker: "public",
+  },
+  async (req, res) => {
+    return await cors(req, res, async () => {
+      if (req.method !== "POST") {
+        return res.status(405).json({
+          error: "METHOD NOT ALLOWED",
+          message: "Only POST requests are allowed",
+        });
+      }
+      if (!isInternalCaller(req)) {
+        return res.status(401).json(UNAUTHORISED_BODY);
+      }
+      const { to, template, data } = req.body ?? {};
+      if (!to || !template) {
+        return res.status(400).json({
+          error: "INVALID PAYLOAD",
+          message: "Missing 'to' or 'template' in request body",
+        });
+      }
+      try {
+        const mailService = new MailService(
+          process.env.APP_EMAIL_PASSWORD ?? "",
+        );
+        await mailService.sendJobEmail(to, template, data ?? {});
+        return res.status(200).json({ message: "Email sent." });
+      } catch (e) {
+        const invalid = e instanceof JobEmailError;
+        return res.status(invalid ? 400 : 500).json({
+          error: invalid ? "INVALID PAYLOAD" : "INTERNAL SERVER ERROR",
           message: ErrorService.extractMessage(e),
         });
       }

@@ -1,3 +1,4 @@
+import type { JobEmail } from "./job-mail.service";
 import * as Handlebars from "handlebars";
 
 export type SubscriptionRemiderBody = {
@@ -1587,6 +1588,8 @@ export class TemplateService {
     eyebrow: string;
     heading: string;
     body: string;
+    /** Replaces the account and unsubscribe line. */
+    footer?: string;
   }): string {
     return `
 <!DOCTYPE html>
@@ -1666,7 +1669,7 @@ export class TemplateService {
             <td class="gutter e-foot" align="center" style="padding:26px 24px 0 24px; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:13px; line-height:21px; mso-line-height-rule:exactly; color:#6E7186;">
               <div><a href="https://transcribr.org" target="_blank" style="color:#6E7186; text-decoration:underline;">transcribr.org</a> &nbsp;&middot;&nbsp; <a href="mailto:support@transcribr.org" style="color:#6E7186; text-decoration:underline;">support@transcribr.org</a> &nbsp;&middot;&nbsp; <a href="https://app.transcribr.org/dashboard/profile" target="_blank" style="color:#6E7186; text-decoration:underline;">Email preferences</a></div>
               <div style="padding-top:8px;">&copy; ${this.year} Transcribr. All rights reserved.</div>
-              <div style="padding-top:8px;">You received this because you have a Transcribr account. <a href="https://app.transcribr.org/dashboard/profile" target="_blank" style="color:#6E7186; text-decoration:underline;">Unsubscribe</a> from product notifications.</div>
+              <div style="padding-top:8px;">${params.footer ?? `You received this because you have a Transcribr account. <a href="https://app.transcribr.org/dashboard/profile" target="_blank" style="color:#6E7186; text-decoration:underline;">Unsubscribe</a> from product notifications.`}</div>
             </td>
           </tr>
         </table>
@@ -1776,6 +1779,54 @@ export class TemplateService {
           `Best,<br /><span class="e-ink" style="color:#1B1D26; font-weight:700;">The Transcribr Team</span>`
         ),
       ].join("\n"),
+    });
+  }
+
+  /**
+   * Any human transcription email. Everything is escaped here, in one place,
+   * so no template can forget to.
+   */
+  getJobTemplate(email: JobEmail): string {
+    const safe = (value: string) =>
+      value
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    const lines = (value: string) => safe(value).replace(/\r?\n/g, "<br />");
+    const panel = (html: string) => `<tr><td style="padding-top:22px;">
+      <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" class="e-sub" style="width:100%; border:1px solid #E4E1F5; border-radius:14px; background-color:#FBFAFF;"><tr>
+        <td style="padding:18px 22px; font-family:'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:15px; line-height:24px;">${html}</td></tr></table></td></tr>`;
+    const row = ([label, value]: [string, string]) =>
+      `<tr><td class="e-mut" style="padding:4px 12px 4px 0; color:#5C5F70;">${safe(label)}</td><td class="e-ink" align="right" style="padding:4px 0; color:#1B1D26; font-weight:700;">${safe(value)}</td></tr>`;
+
+    const footers = {
+      customer:
+        "You received this because you placed an order with Transcribr.",
+      worker: "You received this because you work with Transcribr.",
+      staff: "Sent to Transcribr administrators.",
+    };
+
+    return this.feedShell({
+      preheader: safe(email.paragraphs[1] ?? email.paragraphs[0] ?? ""),
+      eyebrow: safe(email.eyebrow),
+      heading: safe(email.heading),
+      body: [
+        ...email.paragraphs.map((p) => this.feedParagraph(lines(p))),
+        email.quote
+          ? panel(`<div class="e-ink" style="color:#1B1D26;">${lines(email.quote)}</div>`)
+          : "",
+        email.rows?.length
+          ? panel(
+            `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">${email.rows.map(row).join("")}</table>`,
+          )
+          : "",
+        email.button
+          ? this.feedButton(safe(email.button.link), safe(email.button.label))
+          : "",
+      ].join("\n"),
+      footer: footers[email.audience],
     });
   }
 }

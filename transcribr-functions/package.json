@@ -4,6 +4,7 @@
     "lint": "eslint src",
     "lint:fix": "eslint src --fix",
     "build": "tsc",
+    "test": "tsc && node --test 'test/*.test.mjs'",
     "build:watch": "tsc --watch",
     "serve": "firebase emulators:start --only functions,firestore",
     "shell": "firebase functions:shell",
