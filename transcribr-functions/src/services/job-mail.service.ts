@@ -233,7 +233,7 @@ const TEMPLATES: Record<string, (data: Data) => JobEmail> = {
     button: d.job_code
       ? {
           label: "Open in the back office",
-          link: `https://api.transcribr.org/admin/jobs/${encodeURIComponent(text(d.job_code))}`,
+          link: `https://api.transcribr.org/api/admin#/jobs/${encodeURIComponent(text(d.job_code))}`,
         }
       : undefined,
   }),

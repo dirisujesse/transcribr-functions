@@ -62,3 +62,15 @@ test("the existing podcast emails keep their unsubscribe line", () => {
   const html = new TemplateService().getFeedTranscriptReadyTemplate("A", link, "T", "S");
   assert.match(html, /Unsubscribe<\/a> from product notifications/);
 });
+
+test("the staff alert opens the order in the console, which routes after a #", () => {
+  const mail = composeJobEmail("admin_alert", {
+    title: "Late",
+    body: "It is late",
+    job_code: "JOB-2026-0A1B2C",
+  });
+  assert.equal(
+    mail.button.link,
+    "https://api.transcribr.org/api/admin#/jobs/JOB-2026-0A1B2C",
+  );
+});
