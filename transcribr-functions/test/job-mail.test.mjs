@@ -74,3 +74,12 @@ test("the staff alert opens the order in the console, which routes after a #", (
     "https://api.transcribr.org/api/admin#/jobs/JOB-2026-0A1B2C",
   );
 });
+
+test("a cancelled order says why, and mentions refunds only when money was taken", () => {
+  const base = { name: "Ada", job_code: "JOB-1", file_name: "a.mp3", reason: "The file has no speech" };
+  const paid = composeJobEmail("cancelled", { ...base, paid: true });
+  assert.equal(paid.quote, "The file has no speech");
+  assert.match(paid.paragraphs.join(" "), /owed a refund/);
+  assert.match(composeJobEmail("cancelled", { ...base, paid: false }).paragraphs.join(" "), /not charged/);
+  assert.equal(composeJobEmail("job_stopped", { name: "Tola", job_code: "JOB-1" }).audience, "worker");
+});

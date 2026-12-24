@@ -141,6 +141,33 @@ const TEMPLATES: Record<string, (data: Data) => JobEmail> = {
     ],
   }),
 
+  cancelled: (d) => ({
+    audience: "customer",
+    subject: `Order ${text(d.job_code)} was cancelled`,
+    eyebrow: "Order cancelled",
+    heading: "We cancelled your order",
+    paragraphs: [
+      greeting(d),
+      `We have stopped work on "${about(d)}".`,
+      d.paid
+        ? "If you are owed a refund, a separate email will confirm it. For any question, write to support@transcribr.org."
+        : "You were not charged.",
+      "Our reason:",
+    ],
+    quote: text(d.reason),
+  }),
+
+  job_stopped: (d) => ({
+    audience: "worker",
+    subject: `Stop work on ${text(d.job_code)}`,
+    eyebrow: "Job stopped",
+    heading: "This job has been cancelled",
+    paragraphs: [
+      greeting(d),
+      `${text(d.job_code)} was cancelled, so please stop work on it and delete any copy of the recording. If you had already done part of it, write to support@transcribr.org.`,
+    ],
+  }),
+
   assigned: (d) => ({
     audience: "worker",
     subject: `New job ${text(d.job_code)}: ${text(d.minutes)} minutes`,
